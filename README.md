@@ -200,9 +200,9 @@ func (fc *MyFeatureContext) RegisterSteps(sc *godog.ScenarioContext) {
     fc.ClusterContext.RegisterCommonSteps(sc)
     
     // Register feature-specific steps
-    sc.Step(`^some precondition$`, fc.somePrecondition)
-    sc.Step(`^I do something$`, fc.iDoSomething)
-    sc.Step(`^something should happen$`, fc.somethingShouldHappen)
+    sc.Step(\`^some precondition$\`, fc.somePrecondition)
+    sc.Step(\`^I do something$\`, fc.iDoSomething)
+    sc.Step(\`^something should happen$\`, fc.somethingShouldHappen)
 }
 
 // RegisterMyFeatureSteps is a convenience function for main_test.go
