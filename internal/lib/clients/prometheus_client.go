@@ -19,7 +19,7 @@ import (
 // otherwise attempts to detect the appropriate Prometheus endpoint
 // The config parameter is used for authentication (bearer token)
 func NewPrometheusClient(config *rest.Config) (promv1.API, error) {
-	promAddress := getPrometheusURL()
+	promAddress := GetPrometheusURL()
 
 	// Create HTTP client with authentication from kubeconfig
 	httpClient, err := createAuthenticatedHTTPClient(config)
@@ -74,8 +74,8 @@ func (rt *bearerTokenRoundTripper) RoundTrip(req *http.Request) (*http.Response,
 	return rt.transport.RoundTrip(clonedReq)
 }
 
-// getPrometheusURL determines the Prometheus URL based on environment
-func getPrometheusURL() string {
+// GetPrometheusURL determines the Prometheus URL based on environment
+func GetPrometheusURL() string {
 	// First priority: explicit PROMETHEUS_URL environment variable
 	if url := os.Getenv("PROMETHEUS_URL"); url != "" {
 		return url

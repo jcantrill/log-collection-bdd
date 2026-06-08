@@ -17,10 +17,12 @@ func (tc *MetricsContext) theNamedAlertShouldBeTriggeredWithinMinutes(alertName 
 	deadline := startTime.Add(timeout)
 	pollInterval := 15 * time.Second
 
-	expectedInstance := tc.ClusterLogForwarderContext.GetCLFName()
+	expectedName := tc.ClusterLogForwarderContext.GetCLFName()
+	expectedNamespace := "openshift-logging"
 	fmt.Printf("🔍 Alert check started at: %s\n", startTime.Format(time.RFC3339))
 	fmt.Printf("Waiting up to %d minutes for alert '%s' to fire...\n", minutes, alertName)
-	fmt.Printf("   Matching alerts with app_kubernetes_io_instance='%s'\n", expectedInstance)
+	fmt.Printf("   Matching alerts with app_kubernetes_io_instance='%s' OR resource_name='%s'/resource_namespace='%s'\n",
+		expectedName, expectedName, expectedNamespace)
 
 	for time.Now().Before(deadline) {
 		// Query the Prometheus alerts API
@@ -102,10 +104,12 @@ func (tc *MetricsContext) theNamedAlertShouldNotBeTriggeredWithinMinutes(alertNa
 	deadline := startTime.Add(timeout)
 	pollInterval := 15 * time.Second
 
-	expectedInstance := tc.ClusterLogForwarderContext.GetCLFName()
+	expectedName := tc.ClusterLogForwarderContext.GetCLFName()
+	expectedNamespace := "openshift-logging"
 	fmt.Printf("🔍 Verifying alert '%s' does NOT fire within %d minutes\n", alertName, minutes)
 	fmt.Printf("   Check started at: %s\n", startTime.Format(time.RFC3339))
-	fmt.Printf("   Matching alerts with app_kubernetes_io_instance='%s'\n", expectedInstance)
+	fmt.Printf("   Matching alerts with app_kubernetes_io_instance='%s' OR resource_name='%s'/resource_namespace='%s'\n",
+		expectedName, expectedName, expectedNamespace)
 
 	for time.Now().Before(deadline) {
 		// Query the Prometheus alerts API
@@ -137,14 +141,22 @@ func (tc *MetricsContext) theNamedAlertShouldNotBeTriggeredWithinMinutes(alertNa
 // Helper functions
 
 // alertMatchesWorkload checks if an alert's labels match the CLF
-// Compares app_kubernetes_io_instance label against the CLF name
+// Compares app_kubernetes_io_instance label OR resource_name label against the CLF name
 func (tc *MetricsContext) alertMatchesWorkload(alert promv1.Alert) bool {
-	// Get expected app_kubernetes_io_instance (matches CLF name)
-	expectedInstance := tc.ClusterLogForwarderContext.GetCLFName()
+	// Get expected CLF name and namespace
+	expectedName := tc.ClusterLogForwarderContext.GetCLFName()
+	expectedNamespace := "openshift-logging"
 
-	// Check if app_kubernetes_io_instance matches the CLF name
-	if instance := string(alert.Labels["app_kubernetes_io_instance"]); instance == expectedInstance {
+	// Check if app_kubernetes_io_instance matches the CLF name (for collector-based alerts)
+	if instance := string(alert.Labels["app_kubernetes_io_instance"]); instance == expectedName {
 		return true
+	}
+
+	// Check if resource_name and resource_namespace match (for operator-based alerts)
+	if resourceName := string(alert.Labels["resource_name"]); resourceName == expectedName {
+		if resourceNamespace := string(alert.Labels["resource_namespace"]); resourceNamespace == expectedNamespace {
+			return true
+		}
 	}
 
 	return false

@@ -83,6 +83,7 @@ func (cc *ClusterLogForwarderContext) RegisterSteps(sc *godog.ScenarioContext) {
 	sc.Step(`^a ClusterLogForwarder with default configuration$`, cc.aClusterLogForwarderWithDefaultConfiguration)
 	sc.Step(`^a ClusterLogForwarder$`, cc.aClusterLogForwarderWithDefaultConfiguration)
 	sc.Step(`^a ClusterLogForwarder collecting (\w+) logs$`, cc.aClusterLogForwarderCollectingLogs)
+	sc.Step(`^a ClusterLogForwarder with a pipeline referencing a non-existent output$`, cc.aClusterLogForwarderWithInvalidPipeline)
 	sc.Step(`^input tuning MaxMessageSize is set to (\d+)$`, cc.inputTuningMaxMessageSizeIsSetTo)
 
 	// Register ClusterLogForwarder lifecycle steps
