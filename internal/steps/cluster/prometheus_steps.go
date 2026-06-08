@@ -12,7 +12,7 @@ import (
 // prometheusMonitoringIsAvailable verifies that Prometheus is accessible and responding to queries
 func (cc *ClusterContext) prometheusMonitoringIsAvailable() error {
 	// Check if Prometheus URL is configured
-	promURL := clients.getPrometheusURL()
+	promURL := clients.GetPrometheusURL()
 	if promURL == "" {
 		// Running locally without PROMETHEUS_URL set - provide helpful error
 		return fmt.Errorf("prometheus URL not configured: set PROMETHEUS_URL environment variable or use port-forward:\n" +

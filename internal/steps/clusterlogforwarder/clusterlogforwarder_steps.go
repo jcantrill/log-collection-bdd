@@ -345,6 +345,39 @@ func (cc *ClusterLogForwarderContext) inputTuningMaxMessageSizeIsSetTo(maxBytes 
 	return fmt.Errorf("no application input found in ClusterLogForwarder spec")
 }
 
+// aClusterLogForwarderWithInvalidPipeline builds a ClusterLogForwarder with a pipeline referencing a non-existent output
+func (cc *ClusterLogForwarderContext) aClusterLogForwarderWithInvalidPipeline() error {
+	// Start with default configuration
+	if err := cc.aClusterLogForwarderWithDefaultConfiguration(); err != nil {
+		return err
+	}
+
+	// Add a valid output (required by schema)
+	cc.clf.Spec.Outputs = []obs.OutputSpec{
+		{
+			Name: "valid-output",
+			Type: obs.OutputTypeHTTP,
+			HTTP: &obs.HTTP{
+				URLSpec: obs.URLSpec{
+					URL: "http://example.com",
+				},
+			},
+		},
+	}
+
+	// Add a pipeline that references a non-existent output
+	// This will cause validation to fail and Ready condition to be false
+	cc.clf.Spec.Pipelines = []obs.PipelineSpec{
+		{
+			Name:       "invalid-pipeline",
+			InputRefs:  []string{string(obs.InputTypeApplication)},
+			OutputRefs: []string{"non-existent-output"}, // This output doesn't exist
+		},
+	}
+
+	return nil
+}
+
 // aClusterLogForwarderIsCollectingLogs verifies that a ClusterLogForwarder is actively collecting logs
 func (cc *ClusterLogForwarderContext) aClusterLogForwarderIsCollectingLogs() error {
 	// TODO: Verify CLF is actively collecting logs
